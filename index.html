@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>D&amp;T Study Bench</title>
+<style>
+/* Layout: cutting-mat header with four tabs; one calm reading column; one question at a time in practice. No external files. */
+:root{
+  --bg:#f2f6f4; --surface:#ffffff; --fg:#14241e; --muted:#4c6058; --line:#c9d6d0;
+  --mat:#0d5a43; --mat-line:#1c6a52; --mat-fg:#f1f8f5; --mat-soft:#bcdccf; --mark:#ffd23f; --accent:#0d5a43;
+  --red:#b3261e; --amber:#8a5a00; --green:#1d7038;
+  --head:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  --body:Verdana,"Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1a16; --surface:#17251f; --fg:#e6f0ec; --muted:#a3b8af; --line:#31463d;
+  --mat:#0b4031; --mat-line:#14503d; --mat-soft:#b0d3c5; --accent:#7fd3b3;
+  --red:#ff9a90; --amber:#f2c15a; --green:#84d79b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1a16; --surface:#17251f; --fg:#e6f0ec; --muted:#a3b8af; --line:#31463d;
+  --mat:#0b4031; --mat-line:#14503d; --mat-soft:#b0d3c5; --accent:#7fd3b3;
+  --red:#ff9a90; --amber:#f2c15a; --green:#84d79b; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.65 var(--body)}
+.wrap{max-width:880px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--head);line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:1.5rem} h2{font-size:clamp(1.5rem,4.5vw,2rem)} h3{font-size:1.2rem}
+p{margin:0;max-width:62ch} ul{margin:4px 0 0;padding-left:1.2em;max-width:62ch}
+a{color:var(--accent)}
+button,textarea,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.mat{background-color:var(--mat);color:var(--mat-fg);background-image:linear-gradient(var(--mat-line) 1px,transparent 1px),linear-gradient(90deg,var(--mat-line) 1px,transparent 1px);background-size:32px 32px}
+.mat .wrap{padding-top:20px;display:grid;gap:16px}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav a{color:var(--mat-fg);text-decoration:none;padding:10px 14px;font-weight:700;border-radius:4px 4px 0 0;background:var(--mat)}
+nav a[aria-current="page"]{background:var(--bg);color:var(--fg)}
+main{padding-block:28px;display:grid;gap:22px;min-height:60vh;align-content:start}
+main>*{min-width:0}
+.muted{color:var(--muted)} .small{font-size:.88rem}
+.topics{list-style:none;margin:0;padding:0;max-width:none;border-top:1px solid var(--line)}
+.topics li{border-bottom:1px solid var(--line)}
+.topics a,.topics div{display:grid;grid-template-columns:2.4rem minmax(0,1fr) auto;gap:10px;padding:13px 4px;align-items:baseline;color:inherit;text-decoration:none}
+.topics a{font-weight:700} .topics a:hover{background:var(--surface)}
+.topics .num{font-family:var(--head);color:var(--accent);font-weight:700}
+.topics div{color:var(--muted)}
+.btn{background:transparent;color:var(--fg);border:1px solid var(--muted);padding:10px 16px;border-radius:4px;min-height:44px}
+.btn.main{background:var(--mat);border-color:var(--mat);color:var(--mat-fg);font-weight:700}
+.btn[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.panel{background:var(--surface);border:1px solid var(--line);padding:18px;display:grid;gap:14px;min-width:0}
+.panel>*{min-width:0}
+.point{border-top:1px solid var(--line);padding-block:20px;display:grid;gap:11px}
+.point h3 span{color:var(--accent);margin-right:.5em}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px 26px}
+.example{background:var(--surface);border:1px solid var(--line);padding:10px 14px;max-width:none}
+.rag button{background:transparent;border:1px solid currentColor;padding:7px 12px;border-radius:4px;min-height:42px}
+.rag [data-v="r"]{color:var(--red)} .rag [data-v="a"]{color:var(--amber)} .rag [data-v="g"]{color:var(--green)}
+.rag button[aria-pressed="true"]{font-weight:700;box-shadow:inset 0 0 0 2px currentColor}
+.pick{display:grid;gap:8px} .pick label,.tick label{display:flex;gap:10px;align-items:flex-start;padding:7px 0}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;margin:3px 0 0;flex:none;accent-color:var(--accent)}
+textarea{width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--muted);border-radius:4px;padding:12px;resize:vertical;min-height:110px}
+.ask{font-weight:700;font-size:1.08rem}
+.model{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:12px}
+fieldset{border:0;margin:0;padding:0;min-width:0} legend{font-weight:700;padding:0}
+.bench{background:var(--mat);color:var(--mat-fg);padding:18px;display:grid;gap:14px;min-width:0}
+.bench output{font-size:1.4rem;font-weight:700;color:var(--mark)}
+.bench input{width:100%;accent-color:var(--mark);height:28px;margin:0}
+.costs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.costs div{border-top:3px solid var(--mat-soft);padding-top:8px;font-size:.86rem}
+.costs b{display:block;font-size:1.25rem;font-variant-numeric:tabular-nums}
+.costs .win{border-top-color:var(--mark)} .costs .win b{color:var(--mark)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:9px 10px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.week{display:grid;grid-template-columns:6.5rem minmax(0,1fr) 7rem;gap:10px;align-items:center;padding-block:5px}.track{background:var(--line);height:16px}.track i{display:block;height:100%;background:var(--accent)}
+footer{border-top:1px solid var(--line);padding-block:18px 36px;display:grid;gap:8px}
+@media (max-width:560px){.pair{grid-template-columns:1fr}nav a{padding:10px 8px;font-size:.84rem}.costs b{font-size:1.05rem}}
+</style></head><body>
+
+<header class="mat"><div class="wrap">
+  <h1>D&amp;T Study Bench</h1>
+  <nav aria-label="Main"><a href="#learn">Learn</a><a href="#practise">Practise</a><a href="#repeat">Repeat<span id="dueN"></span></a><a href="#exam">Exam</a><a href="#progress">Progress</a></nav>
+</div></header>
+<main class="wrap" id="view"></main>
+<footer class="wrap small muted">
+  <p>For Pearson Edexcel A level Design and Technology (Product Design), 9DT0, syllabus Issue 2, theory only. All explanations, figures and questions here were written for this tool. They are not from Pearson, and Pearson has not checked or endorsed them.</p>
+  <p>Your progress is saved only in this browser.</p>
+</footer>
+
+<script>
+/* ---------- content ---------- */
+const TOPICS=["Materials","Performance characteristics of materials","Processes and techniques","Digital technologies","Factors influencing the development of products","Effects of technological developments","Potential hazards and risk assessment","Features of manufacturing industries","Designing for maintenance and the cleaner environment","Current legislation","Information handling, modelling and forward planning","Further processes and techniques"];
+const SECTIONS={"8.1":"Ways of making: one-off, batch, high volume","8.2":"Quality: QC, QA, TQM","8.3":"Modern manufacturing systems"};
+/* ref, title, what it is, key facts, example, good, not so good */
+const POINTS=[
+["8.1a","One-off production","One product, or very few, made to a customer's exact needs by skilled people.",["Stages: agree the brief, design, make, check, deliver. Often one person does most of it.","Uses general tools and machines, not special tooling.","Used for: fitted furniture, prototypes, ships, special jewellery."],"A maker builds one oak stool to fit one customer's kitchen bar.",["Fits the customer exactly","Easy to change while making"],["Slow, with high labour cost","Quality depends on the maker's skill"]],
+["8.1b","Batch production","A set number of identical products is made, then the machines are changed over for the next batch.",["Stages: make jigs and templates, set up machines, make the whole batch one stage at a time, check, change over.","Jigs hold and guide the work, so each part is the same.","Used for: seasonal clothing, furniture ranges, bread."],"200 stools with blue seats are made. Then the line is reset for 200 in red.",["Jigs and templates keep parts consistent","Can follow changes in demand"],["Machines make nothing during changeover (downtime)","Part-finished stock takes up space and money"]],
+["8.1c","High-volume production","Very large numbers of the same product are made on a line, often day and night, with a lot of automation.",["Stages: design and test, make the tooling, set up the line, run continuously, sample and check.","The tooling cost is shared across every product, so the cost of each one falls.","Used for: bottles, screws, phones, cars."],"A plastic stool is injection moulded thousands of times from one steel mould.",["Very low cost per product","Very consistent results"],["Very high cost before the first sale","Hard and costly to change the design"]],
+["8.2a","Quality control (QC)","Checking parts against a standard. You inspect and test, and you compare sizes with a tolerance.",["Tolerance is the allowed difference from the exact size, for example 32 mm ± 0.2 mm.","Tools: go/no-go gauges, callipers, coordinate measuring machines, cameras.","Computer-aided testing measures parts automatically and records the results."],"A leg must be 32 mm ± 0.2 mm. A go/no-go gauge shows at once if it is outside 31.8 to 32.2 mm.",["Stops faulty parts reaching the customer","Gives clear pass or fail data"],["Finds faults after the material is already used","Checking a sample can miss a fault"]],
+["8.2b","Quality assurance (QA)","Planning quality into the whole journey: design, making, and how the product performs in use.",["QA prevents faults. QC finds them. QC is one part of QA.","Includes: checking suppliers, training staff, written procedures, maintenance.","It continues after the sale, with customer feedback."],"The stool design is load tested, suppliers are checked, staff are trained, and customer feedback is reviewed.",["Prevents faults, so there is less scrap","Builds customer trust"],["Takes time and paperwork","Costs money before any benefit shows"]],
+["8.2c","Total Quality Management (TQM) and ISO 9000","Everyone in the company is responsible for quality at every stage, and always looks for improvements.",["Each department treats the next one as its customer.","ISO 9000 is the international family of standards for quality management systems.","Companies are audited and certified against ISO 9001, one standard in that family."],"The person fitting the seat can stop work and report a bad leg. They do not pass it on.",["Staff feel ownership, and faults are caught early","A recognised standard helps win customers"],["Needs training and a change of attitude","Certification and records cost time and money"]],
+["8.3a","Production scheduling and logistics","Planning what is made, when, and on which machine, and getting materials and finished goods to the right place on time.",["Scheduling puts jobs in order and finds bottlenecks (the slowest step).","Logistics covers transport, storage and delivery.","Gantt charts and critical path analysis help to plan it."],"Seats are timed to come out of the mould just before the frames arrive for assembly.",["Fewer idle machines and people","Reliable delivery dates"],["One late delivery can upset the whole plan","Needs accurate, up-to-date data"]],
+["8.3b","Robotics in production","Programmed robots do repeated tasks such as welding, spraying, picking and assembly, on a line or in a cell.",["Robots can be reprogrammed for a new product.","They work behind guards or sensors to protect people.","People move to programming, maintenance and checking."],"A robot arm welds every steel frame in the same place with the same heat.",["Accurate and consistent for long hours","Keeps people away from fumes and heat"],["High purchase, programming and maintenance cost","Can reduce jobs, and a breakdown stops the line"]],
+["8.3c","Materials handling: ASRS and AGVs","Computer-controlled systems that store, find and move materials.",["ASRS: automated storage and retrieval system. Cranes or shuttles put goods in racks and fetch them.","AGV: automatic guided vehicle. It carries loads without a driver, following wires, markers or sensors."],"The ASRS picks a pallet of seats from the racks. An AGV takes it to assembly.",["Uses tall storage space well, with fewer picking errors","Less lifting and forklift risk"],["High set-up cost","Depends on software and clear routes"]],
+["8.3d","Flexible manufacturing systems (FMS) and cells","FMS links computer-controlled machines so they can switch between products quickly.",["An FMS usually joins CNC machines, robots and automatic handling under one computer.","In cell production, a small team or group of machines completes a whole part or product.","It suits medium volumes with many versions."],"One cell makes all the frames, for low, medium and bar height, by loading a different program.",["Handles variety with little downtime","Cell teams own their quality and have varied work"],["Expensive equipment and skilled staff needed","Slower than a dedicated line for one single product"]],
+["8.3e","Lean manufacturing and just-in-time (JIT)","Lean means removing waste of every kind. JIT is one way to do it: materials arrive only when they are needed.",["Waste means: too much stock, waiting, extra movement, faults, making too many.","JIT needs reliable suppliers and good data."],"Steel tube arrives on the morning it will be bent, so none sits in a store.",["Less money and space tied up in stock","Less waste if the design changes"],["No safety stock, so a late lorry stops production","More frequent deliveries mean more transport"]],
+["8.3f","Standardised and bought-in parts","Standardised parts come in common sizes from many suppliers. Bought-in parts are made by another company.",["Examples of standardised parts: bolts, screws, bearings, zips, batteries.","Not every bought-in part is standardised. Some are made specially for one product."],"The M8 bolts are standardised. The moulded rubber feet are bought in, but made only for this stool.",["No need to buy the machines to make them","Tested parts that are easy to replace"],["You depend on the supplier for quality and time","Can limit the design"]],
+["8.3g","Quick response manufacturing (QRM)","Cutting the time from order to delivery across the whole company, including the office.",["That whole time is called the lead time.","It suits varied products in small numbers.","Small teams handle an order from start to finish."],"A café orders 30 stools in its own colour. One small team handles the order from quote to delivery.",["Fast delivery can win orders","Good for customised products"],["Needs spare capacity, which costs money","Staff must be trained for several jobs"]],
+["8.3h","Data integration: PDM and ERP","Everyone in the company works from the same computer data.",["PDM (product data management) keeps drawings, CAD files and versions in one place.","ERP (enterprise resource planning) links the whole business: orders, stock, buying, money and staff."],"PDM makes sure everyone uses version 4 of the leg drawing. ERP sees the order and tells buying to get more tube.",["Everyone uses the same, current data","Problems with stock show up early"],["Expensive and slow to introduce","Wrong data spreads everywhere"]],
+["8.3i","Concurrent manufacturing","Teams work on different stages at the same time, not one after the other.",["Design, engineering, buying and marketing share information from the start.","The opposite is sequential working, where each team waits for the last one."],"While the designers finish the seat, the engineers are already planning the mould and the buyers are choosing plastic.",["Shorter time to market","Making problems are found before tooling is cut"],["Needs very good communication","A late design change affects several teams"]]
+];
+/* id, ref, question, model answer */
+const QS=[
+["q1","8.1a","When would a company choose one-off production? Give one example.","When a customer needs one special product made to their exact needs. Example: a fitted kitchen or a prototype."],
+["q2","8.1a","Why is a one-off product expensive?","It takes many hours of skilled work, and the cost is not shared with other products."],
+["q3","8.1b","What is batch production?","A set number of identical products is made. Then the machines are changed over to make the next batch."],
+["q4","8.1b","What is downtime, and why is it a problem?","Time when machines are not making anything, for example during a changeover. The company still pays for staff and machines."],
+["q5","8.1b","How does a jig help in batch production?","It holds the work and guides the tool, so every part is the same and there is no need to mark out each one."],
+["q6","8.1c","Why is the cost of each product low in high-volume production?","The high tooling cost is shared across a very large number of products, and automation means less labour for each one."],
+["q7","8.1c","Give one disadvantage of high-volume production.","Tooling and machines cost a lot before the first sale. Also accepted: the design is hard and costly to change."],
+["q8","8.2a","What does a tolerance of 32 mm ± 0.2 mm mean?","The part is accepted from 31.8 mm to 32.2 mm. Outside that it fails."],
+["q9","8.2a","What is quality control?","Inspecting and testing parts against a standard, to find faulty ones before they reach the customer."],
+["q10","8.2b","What is the difference between quality assurance and quality control?","Quality assurance plans the whole process to prevent faults. Quality control checks parts to find faults."],
+["q11","8.2b","Name two things a company does as part of quality assurance.","Any two: check suppliers, train staff, write procedures, maintain machines, test the design, review customer feedback."],
+["q12","8.2c","What does the word “Total” mean in Total Quality Management?","Everyone in the company is responsible for quality, at every stage."],
+["q13","8.2c","What is ISO 9000, and why would a company want certification?","The international family of standards for quality management systems. Certification (to ISO 9001) shows customers that quality is managed well, which can win orders."],
+["q14","8.3a","What is production scheduling?","Planning what is made, when, and on which machine, so that work flows without waiting."],
+["q15","8.3b","Give two tasks robots do in a factory, and one reason to use them.","Tasks: welding, spraying, picking, assembly. Reason: they repeat the task accurately for long hours. Also accepted: they keep people away from danger."],
+["q16","8.3b","Give one disadvantage of using robots.","High cost to buy, program and maintain. Also accepted: job losses, or a breakdown stops the line."],
+["q17","8.3c","What does ASRS stand for, and what does it do?","Automated storage and retrieval system. It puts goods into racks and fetches them under computer control."],
+["q18","8.3c","What does an AGV do?","An automatic guided vehicle carries materials around the factory without a driver."],
+["q19","8.3d","What is the main advantage of a flexible manufacturing system?","It switches between products quickly by loading a new program, so there is little downtime."],
+["q20","8.3d","What is cell production?","A small team or group of machines works together to complete a whole part or product."],
+["q21","8.3e","What does just-in-time mean?","Materials and parts arrive only when they are needed, so very little stock is stored."],
+["q22","8.3e","What is the biggest risk of just-in-time?","There is no safety stock, so one late delivery can stop production."],
+["q23","8.3f","What is the difference between a standardised part and a bought-in part?","A standardised part has a common size and comes from many suppliers. A bought-in part is made by another company, and it can be made specially for one product."],
+["q24","8.3f","Give one advantage of standardised parts for the customer.","They are easy to replace, so the product can be repaired."],
+["q25","8.3g","What does quick response manufacturing try to reduce?","The lead time: the whole time from order to delivery, including the office work."],
+["q26","8.3h","What is the difference between PDM and ERP?","PDM stores product data such as drawings and versions. ERP links the whole business: orders, stock, buying, money and staff."],
+["q27","8.3i","What is concurrent manufacturing?","Teams work on different stages at the same time, so the product reaches the market sooner."],
+["q28","8.3i","Give one risk of concurrent manufacturing.","A late design change affects several teams at once. Also accepted: it needs very good communication."]
+];
+/* id, ref, marks, question, mark points (or for long answers: points for / against / depends) */
+const EX=[
+["e1","8.3f",2,"A company makes flat-pack shelves. Give two benefits, other than cost, of using standardised bolts in the design.",["Easy to get, because many suppliers stock them","Customers can replace a lost bolt easily"],"One mark for each different benefit. Other good answers count too, such as known strength data or no design work."],
+["e2","8.2a",2,"A lamp stem is drawn as 18 mm ± 0.15 mm. Calculate the largest and smallest size that will pass.",["Largest: 18 + 0.15 = 18.15 mm","Smallest: 18 − 0.15 = 17.85 mm"],"Always write the unit."],
+["e3","8.2a",3,"In a sample of 250 chair legs, 6 are outside tolerance. Calculate how many faulty legs to expect in a batch of 4,000.",["6 ÷ 250 = 0.024 (2.4 %)","0.024 × 4,000","= 96 legs"],"Show every step. You can earn marks for the method even if the final number is wrong."],
+["e4","8.1b",3,"A batch of 200 stools needs £2,000 of tooling. Each stool then costs £45 to make. Calculate the total cost per stool.",["200 × £45 = £9,000","£9,000 + £2,000 = £11,000","£11,000 ÷ 200 = £55"],"Show every step."],
+["e5","8.3b",3,"Explain one advantage of using robots to spray paint car doors.",["The paint layer is the same on every door","because the robot repeats exactly the same path and speed","so fewer doors are rejected and less paint is wasted"],"One advantage, then two linked reasons. Think: point, because, so. Safety from fumes also works as the point."],
+["e6","8.3h",4,"Explain two benefits to a bicycle company of using an ERP system.",["Buying can see stock levels at once","so parts are ordered before they run out","Sales and production share the same order data","so customers get a reliable delivery date"],"Two different benefits, each with a reason."],
+["e7","8.1b",6,"A clothing company makes a winter jacket in five colours. Explain two reasons why batch production is suitable.",["Each colour can be made in the number that is needed","because the line can be changed over between batches","so there is less unsold stock at the end of the season","Parts are consistent","because templates are used to cut every layer","so sizes are right and fewer jackets are returned"],"Two reasons, three marks each: point, because, so."],
+["e8","8.3e",9,"A company makes plastic garden stools in high volume. Evaluate the decision to use just-in-time deliveries of plastic granules.",{f:["Less storage space and less money tied up in stock","Little waste if the colour or design changes","Problems with material show up quickly, so quality improves"],a:["One late delivery stops an expensive line","More frequent deliveries raise transport cost and emissions","The company loses discounts for buying large amounts"],d:["How near and how reliable the suppliers are","How steady demand is: garden stools sell mostly in spring and summer"],e:"JIT suits this company only if its suppliers are close and reliable. A small safety stock of granules would protect the line and still keep most of the savings."}],
+["e9","8.3d",12,"A furniture company plans to replace its three separate production lines with one flexible manufacturing system. Evaluate this decision with reference to cost and product variety.",{f:["Switches between products by loading a new program, so downtime is low","Can offer more sizes and versions, which can bring new customers","Consistent accuracy from computer-controlled machines, so less scrap","Less part-finished stock between stages"],a:["Very high cost for machines, software and training","A software fault can stop all products at once","Slower than a dedicated line for one best-selling product","Needs skilled staff, who may be hard to find"],d:["How many versions the company really sells","Whether sales are high enough to pay back the investment","Whether one product makes up most of the sales"],e:"FMS is a good decision if the company sells many versions in medium numbers, because low downtime then pays back the high cost. If one stool makes most of the money, it should keep that dedicated line and use FMS for the rest."}]
+];
+const PEARSON="https://qualifications.pearson.com/content/dam/pdf/A-Level/";
+const PAPERS=[["Question paper, June 2019",PEARSON+"Design-and-Technology-Product-Design/2017/Exam-materials/9DT0_01_que_20190615.pdf"],["Mark scheme, June 2019",PEARSON+"Design-and-Technology-Product-Design/2017/Exam-materials/9DT0_01_rms_20190815.pdf"],["Mark scheme, June 2022",PEARSON+"Product-Design/2017/Exam-materials/9dt0-01-rms-20220818.pdf"],["Examiners' report, summer 2024",PEARSON+"Product-Design/2017/Exam-materials/9dt0-01-pef-20240815.pdf"]];
+
+/* ---------- saved progress ---------- */
+const KEY="dt-bench-v1",DAYS=[1,3,7,21];
+const Qby=Object.fromEntries(QS.map(q=>[q[0],q])),Eby=Object.fromEntries(EX.map(q=>[q[0],q]));
+const today=()=>{const d=new Date();return Math.floor((d-d.getTimezoneOffset()*6e4)/864e5)};
+function clean(o){
+  const s={rate:{},rep:{},ex:{},log:[]};if(!o||typeof o!=="object")return s;
+  POINTS.forEach(([r])=>{const v=(o.rate||{})[r];if(["r","a","g"].includes(v))s.rate[r]=v});
+  QS.forEach(([id])=>{const v=(o.rep||{})[id];if(v&&Number.isInteger(v.s)&&Number.isInteger(v.d)&&v.s>=0&&v.s<=4)s.rep[id]={s:v.s,d:v.d}});
+  EX.forEach(e=>{const v=(o.ex||{})[e[0]];if(Number.isInteger(v)&&v>=0&&v<=e[2])s.ex[e[0]]=v});
+  if(Array.isArray(o.log))s.log=o.log.filter(l=>Array.isArray(l)&&l.length===4&&(l[1] in Qby||l[1] in Eby)&&[l[0],l[2],l[3]].every(Number.isInteger)&&l[3]>0&&l[2]>=0&&l[2]<=l[3]).slice(-5000);
+  return s}
+let S=clean(null),drafts={};
+try{S=clean(JSON.parse(localStorage.getItem(KEY)));drafts=JSON.parse(localStorage.getItem(KEY+"-drafts"))||{}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}badge()}
+function saveDraft(id,t){drafts[id]=t;try{localStorage.setItem(KEY+"-drafts",JSON.stringify(drafts))}catch(e){}}
+const log=(id,n,m)=>{const l=[today(),id,n,m];S.log.push(l);return l};
+const due=()=>Object.keys(S.rep).filter(id=>S.rep[id].d<=today());
+const miss=id=>{S.rep[id]={s:0,d:today()};save()};
+function got(id){const r=S.rep[id];if(!r)return;if(r.s>=DAYS.length)delete S.rep[id];else{r.d=today()+DAYS[r.s];r.s++}save()}
+function badge(){const n=due().length;$("dueN").textContent=n?" ("+n+")":""}
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id),V=$("view");
+const li=a=>"<ul>"+a.map(t=>`<li>${t}</li>`).join("")+"</ul>";
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const plural=(n,w)=>n+" "+w+(n===1?"":"s");
+let tick=null;
+
+/* ---------- learn ---------- */
+function learn(){
+  const g=Object.values(S.rate).filter(v=>v==="g").length;
+  V.innerHTML=`<h2>Choose a topic</h2><ul class="topics">${TOPICS.map((t,i)=>i===7?`<li><a href="#learn-8"><span class="num">8</span><span>${t}</span><span class="small">${g} of ${POINTS.length} green</span></a></li>`:`<li><div><span class="num">${i+1}</span><span>${t}</span><span class="small">Not built yet</span></div></li>`).join("")}</ul>`;
+}
+let only=false;
+function topic8(){
+  V.innerHTML=`<p><a href="#learn">All topics</a></p><h2>Topic 8: Features of manufacturing industries</h2>
+  <p>One stool runs through the whole topic. Move the slider to see which way of making it is cheapest.</p>
+  <div class="bench"><div><label for="qty">Stools to make:</label> <output id="qtyOut" for="qty"></output></div><input id="qty" type="range" min="0" max="400" value="230"><div class="costs" id="costs"></div><p id="verdict" aria-live="polite"></p><p class="small">Made-up example figures. One-off: no tooling, £180 a stool. Batch: £2,000 tooling, £45 a stool. High volume: £40,000 mould, £6 a stool.</p></div>
+  <div class="row"><a class="btn main" style="text-decoration:none" href="#practise">Practise this topic</a><button class="btn" id="filter" aria-pressed="${only}">Show only red and amber</button></div>
+  <p id="tally" class="muted" aria-live="polite"></p>
+  <div>${Object.entries(SECTIONS).map(([k,n])=>`<div class="sec"><h2 style="font-size:1.35rem;padding-block:18px 12px">${k} ${n}</h2>${POINTS.filter(p=>p[0].startsWith(k)).map(([r,t,w,x,s,g,b])=>`<article class="point" data-ref="${r}"><h3><span>${r}</span>${t}</h3><p>${w}</p>${li(x)}<p class="example"><strong>The stool:</strong> ${s}</p><div class="pair"><div><strong>Good</strong>${li(g)}</div><div><strong>Not so good</strong>${li(b)}</div></div><div class="row rag" role="group" aria-label="How well do you know ${r}?"><button data-v="r">Red: lost</button><button data-v="a">Amber: nearly</button><button data-v="g">Green: got it</button></div></article>`).join("")}</div>`).join("")}</div>`;
+  const M=[["One-off",0,180],["Batch",2000,45],["High volume",40000,6]];
+  const slide=()=>{let n=Math.pow(10,$("qty").value/100);n=n<20?Math.round(n):n<1000?Math.round(n/5)*5:Math.round(n/50)*50;
+    const c=M.map(m=>m[1]/n+m[2]),w=c.indexOf(Math.min(...c));$("qtyOut").textContent=n.toLocaleString("en-GB");
+    $("costs").innerHTML=M.map((m,i)=>`<div class="${i===w?"win":""}">${m[0]}${i===w?" (cheapest)":""}<b>£${c[i].toLocaleString("en-GB",{maximumFractionDigits:c[i]<100?2:0,minimumFractionDigits:c[i]<100?2:0})}</b>per stool</div>`).join("");
+    $("verdict").textContent=["One-off wins. There are too few stools to pay back any tooling.","Batch wins. The tooling is shared across enough stools.","High volume wins. The mould cost is spread very thinly."][w]+" It changes at about 15 and 975 stools."};
+  $("qty").addEventListener("input",slide);slide();
+  const paint=()=>{const c={r:0,a:0,g:0};V.querySelectorAll(".point").forEach(el=>{const v=S.rate[el.dataset.ref];if(v)c[v]++;el.querySelectorAll(".rag button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));el.hidden=only&&v!=="r"&&v!=="a"});
+    V.querySelectorAll(".sec").forEach(s=>s.hidden=![...s.querySelectorAll(".point")].some(p=>!p.hidden));
+    $("tally").textContent=`Red ${c.r}, amber ${c.a}, green ${c.g}, not rated ${POINTS.length-c.r-c.a-c.g}.`+(only&&!(c.r+c.a)?" Nothing is red or amber yet, so there is nothing to show. Switch the filter off.":"");
+    $("filter").setAttribute("aria-pressed",only)};
+  $("filter").onclick=()=>{only=!only;paint()};
+  V.querySelectorAll(".rag button").forEach(b=>b.onclick=()=>{const r=b.closest(".point").dataset.ref;if(S.rate[r]===b.dataset.v)delete S.rate[r];else S.rate[r]=b.dataset.v;save();paint()});
+  paint();
+}
+
+/* ---------- short questions, used by Practise and Repeat ---------- */
+function run(ids,back){
+  let i=0,ok=0;
+  const step=()=>{
+    if(i>=ids.length){V.innerHTML=`<h2>Session finished</h2><p>${ok} of ${ids.length} right.${ok<ids.length?" The others are saved in Repeat.":""}</p><div class="row"><button class="btn main" id="more">Back</button><a href="#repeat">Go to Repeat</a></div>`;$("more").onclick=back;$("more").focus();return}
+    const id=ids[i],[,ref,q,a]=Qby[id];
+    V.innerHTML=`<p class="muted">Question ${i+1} of ${ids.length}, point ${ref}</p><div class="panel"><label class="ask" for="ans">${q}</label><textarea id="ans" placeholder="Type a short answer"></textarea><div class="row"><button class="btn main" id="show">Compare with model answer</button><button class="btn" id="quit">End session</button></div><div id="m"></div></div>`;
+    $("ans").focus();$("quit").onclick=back;
+    $("show").onclick=()=>{$("show").hidden=true;$("ans").readOnly=true;
+      $("m").innerHTML=`<div class="model"><p><strong>Model answer:</strong> ${a}</p><p>Your words can be different. Did you have the main idea?</p><div class="row"><button class="btn" id="yes">Yes, I had it</button><button class="btn" id="no">No, save it to Repeat</button></div></div>`;
+      $("yes").onclick=()=>{ok++;log(id,1,1);save();if(S.rep[id]&&S.rep[id].d<=today())got(id);i++;step()};
+      $("no").onclick=()=>{log(id,0,1);miss(id);i++;step()};$("yes").focus()};
+  };step();
+}
+function practise(){
+  V.innerHTML=`<h2>Practise</h2><p>Choose what to work on. You type short answers, then compare them with a model answer.</p>
+  <div class="panel"><fieldset><legend>Topic 8: Features of manufacturing industries</legend><div class="pick">${Object.entries(SECTIONS).map(([k,n])=>`<label><input type="checkbox" id="s-${k.replace(".","")}" value="${k}" checked><span>${k} ${n} <span class="muted">(${QS.filter(q=>q[1].startsWith(k)).length})</span></span></label>`).join("")}</div></fieldset>
+  <fieldset><legend>How many questions?</legend><div class="row pick" style="display:flex">${[["5","5"],["10","10"],["99","All"]].map(([v,t],i)=>`<label><input type="radio" name="n" id="n-${v}" value="${v}" ${i===0?"checked":""}><span>${t}</span></label>`).join("")}</div></fieldset>
+  <div class="row"><button class="btn main" id="go">Start</button><span id="err" role="status"></span></div></div><p class="muted small">The other 11 topics appear here when they are built.</p>`;
+  $("go").onclick=()=>{const k=[...V.querySelectorAll("input[type=checkbox]:checked")].map(x=>x.value);if(!k.length){$("err").textContent="Tick at least one part first.";return}
+    run(shuffle(QS.filter(q=>k.some(s=>q[1].startsWith(s))).map(q=>q[0])).slice(0,+V.querySelector("input[name=n]:checked").value),practise)};
+}
+function repeat(){
+  const d=due(),all=Object.keys(S.rep).sort((a,b)=>S.rep[a].d-S.rep[b].d),t=today();
+  V.innerHTML=`<h2>Repeat</h2><p>Questions you missed come back here. When you get one right, it returns after 1, 3, 7 and 21 days. After that it leaves the list.</p>
+  ${all.length?`<div class="row"><button class="btn main" id="rd" ${d.length?"":"disabled"}>${d.length?"Repeat "+plural(d.length,"question")+" due today":"Nothing due today"}</button>${all.length>d.length?`<button class="btn" id="ra">Repeat all ${all.length} now</button>`:""}</div>
+  <ul class="topics">${all.map(id=>`<li><div style="color:inherit"><span class="num">${Qby[id][1].slice(0,3)}</span><span>${Qby[id][2]}</span><span class="small muted">${S.rep[id].d<=t?"today":"in "+plural(S.rep[id].d-t,"day")}</span></div></li>`).join("")}</ul>`:`<div class="panel"><p>Nothing saved yet. Do a practice session. Every question you mark with “No, save it to Repeat” lands here.</p><p><a href="#practise">Go to Practise</a></p></div>`}
+  <h3>Move to another device</h3><p>Copy the code on your laptop, send it to your phone, and paste it here. Typed exam answers do not move with it.</p>
+  <div class="panel"><div class="row"><button class="btn" id="copy">Copy my code</button><span id="cs" role="status"></span></div><label for="code">Code</label><textarea id="code" style="min-height:70px" spellcheck="false"></textarea><p class="small">Loading a code replaces the progress on this device.</p><div class="row"><button class="btn" id="load">Load this code</button><span id="ls" role="status"></span></div></div>`;
+  if($("rd")&&d.length)$("rd").onclick=()=>run(shuffle(d),repeat);
+  if($("ra"))$("ra").onclick=()=>run(shuffle(all),repeat);
+  $("copy").onclick=async()=>{const c=btoa(JSON.stringify({...S,log:S.log.slice(-400)}));$("code").value=c;try{await navigator.clipboard.writeText(c);$("cs").textContent="Copied."}catch(e){$("code").select();$("cs").textContent="Select the code below and copy it."}};
+  $("load").onclick=()=>{try{const o=JSON.parse(atob($("code").value.trim()));if(!o||!o.rep||!o.rate)throw 0;S=clean(o);save();repeat();$("ls").textContent="Progress loaded."}catch(e){$("ls").textContent="This code is not complete. Copy the whole code and try again."}};
+}
+
+/* ---------- exam ---------- */
+function exam(){
+  V.innerHTML=`<h2>Exam practice</h2><p>The real paper has 120 marks in 2 hours 30 minutes. That is 1 minute 15 seconds for each mark.</p>
+  <ul class="topics">${EX.map(e=>`<li><a href="#exam-${e[0]}"><span class="num">${e[2]}</span><span style="font-weight:400">${e[3]}</span><span class="small">${e[0] in S.ex?S.ex[e[0]]+" of "+e[2]:"New"}</span></a></li>`).join("")}</ul><p class="small muted">The green number is the marks. The questions are new, written in the style of Pearson's sample paper.</p>
+  <h3>Real papers from Pearson</h3><ul>${PAPERS.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener noreferrer">${t} (PDF)</a></li>`).join("")}</ul><p class="small muted">Real papers cover all 12 topics.</p>`;
+}
+const mmss=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+function examQ(id){
+  const e=Eby[id];if(!e)return exam();
+  const [,ref,m,q,p,tip]=e,long=!Array.isArray(p),next=EX[EX.findIndex(x=>x[0]===id)+1];
+  V.innerHTML=`<p><a href="#exam">All exam questions</a></p><div class="panel"><p class="muted">${plural(m,"mark")}, point ${ref}. Target time ${mmss(m*75)}. <span id="clock"></span></p><label class="ask" for="ans">${q}</label>
+  ${long?`<p class="small">Plan first: two points for, two against, what it depends on, then a clear decision.</p>`:""}<textarea id="ans" style="min-height:${long?280:150}px"></textarea><div class="row"><button class="btn" id="time">Start timer</button><button class="btn main" id="show">Mark my answer</button></div><div id="m"></div></div>`;
+  const A=$("ans");if(typeof drafts[id]==="string")A.value=drafts[id];A.oninput=()=>saveDraft(id,A.value);
+  $("time").onclick=()=>{clearInterval(tick);const t0=Date.now();$("time").textContent="Restart timer";const f=()=>{const s=Math.floor((Date.now()-t0)/1000);$("clock").textContent="Your time "+mmss(s)+(s>m*75?", over target":"")};f();tick=setInterval(f,1000)};
+  $("show").onclick=()=>{clearInterval(tick);let entry=null;const record=n=>{S.ex[id]=n;if(entry)entry[2]=n;else entry=log(id,n,m);save();$("res").textContent=`Saved: ${n} of ${m}.`};$("show").hidden=true;$("time").hidden=true;
+    if(long){
+      const bands=[["Basic","A few points, little evidence, no clear decision."],["Competent","Relevant points and a decision, but one side is weak or the reasons are thin."],["Thorough","Both sides, linked to this product, with reasons, and a clear decision that follows from them."]];
+      if(m===12){bands[1]=["Sound","Relevant points and a decision, but one side is weak or the reasons are thin."];bands[2]=["Effective","Both sides with good reasons and a considered decision."];bands.push(["Comprehensive","As above, with evidence in every point and links between points."])}
+      $("m").innerHTML=`<div class="model"><div><strong>Points for</strong>${li(p.f)}</div><div><strong>Points against</strong>${li(p.a)}</div><div><strong>It depends on</strong>${li(p.d)}</div><p><strong>Example of a final decision:</strong> ${p.e}</p><p>You do not need every point. Long answers are marked by level, not by counting points.</p><label for="lv" style="font-weight:700">Which level fits your answer?</label><select id="lv" style="padding:10px;max-width:100%">${"<option value=''>Choose your marks</option>"+Array.from({length:m+1},(_,i)=>`<option value="${i}">${i} of ${m}${i?" ("+bands[Math.ceil(i/3)-1][0]+")":""}</option>`).join("")}</select>${li(bands.map((b,i)=>`<strong>${i*3+1} to ${i*3+3}, ${b[0]}:</strong> ${b[1]}`))}<p id="res" role="status"></p></div>`;
+      $("lv").onchange=()=>{if($("lv").value==="")return;record(+$("lv").value)};
+    }else{
+      $("m").innerHTML=`<div class="model"><fieldset class="tick"><legend>Tick what you had</legend>${p.map((x,i)=>`<label><input type="checkbox" id="t-${i}"><span>${x}</span></label>`).join("")}</fieldset><p class="small">${tip} Tick a line if your answer earns that mark in different words.</p><p id="res" role="status"></p></div>`;
+      const f=()=>record($("m").querySelectorAll("input:checked").length);$("m").onchange=f;f();
+    }
+    $("m").insertAdjacentHTML("beforeend",`<p style="margin-top:14px"><a href="#${next?"exam-"+next[0]:"exam"}">${next?"Next question":"Back to all exam questions"}</a></p>`)};
+}
+
+/* ---------- progress ---------- */
+function progress(){
+  const t=today(),sum=a=>{const n=a.reduce((x,l)=>x+l[2],0),m=a.reduce((x,l)=>x+l[3],0);return m?Math.round(100*n/m):null},pc=v=>v===null?"No answers":v+" %";
+  const sh=S.log.filter(l=>l[1] in Qby),ex=S.log.filter(l=>l[1] in Eby);
+  if(!S.log.length){V.innerHTML=`<h2>Progress</h2><div class="panel"><p>No answers yet. After your first session you see here how much you get right, week by week and part by part.</p><p><a href="#practise">Go to Practise</a></p></div>`;return}
+  const weeks=Array.from({length:8},(_,i)=>7-i).map(w=>[w,sh.filter(l=>Math.floor((t-l[0])/7)===w)]).filter(([,a])=>a.length);
+  V.innerHTML=`<h2>Progress</h2><p>${plural(sh.length,"short answer")} and ${plural(ex.length,"exam question")} so far.</p>
+  <h3>Short answers right, by week</h3><div>${weeks.map(([w,a])=>`<div class="week"><span>${w===0?"Last 7 days":plural(w,"week")+" ago"}</span><span class="track"><i style="width:${sum(a)}%"></i></span><span>${sum(a)} % of ${a.length}</span></div>`).join("")||"<p>No short answers in the last 8 weeks.</p>"}</div>
+  <h3>Short answers right, by part</h3><div class="scroll"><table><thead><tr><th>Part</th><th>Last 30 days</th><th>All time</th></tr></thead><tbody>${Object.entries(SECTIONS).map(([k,n])=>{const a=sh.filter(l=>Qby[l[1]][1].startsWith(k));return `<tr><td>${k} ${n}</td><td>${pc(sum(a.filter(l=>t-l[0]<30)))}</td><td>${pc(sum(a))}</td></tr>`}).join("")}</tbody></table></div>
+  <h3>Exam questions</h3>${ex.length?`<div class="scroll"><table><thead><tr><th>Question</th><th>First</th><th>Latest</th></tr></thead><tbody>${EX.filter(e=>ex.some(l=>l[1]===e[0])).map(e=>{const a=ex.filter(l=>l[1]===e[0]);return `<tr><td>${e[3]}</td><td>${a[0][2]} of ${e[2]}</td><td>${a[a.length-1][2]} of ${e[2]}</td></tr>`}).join("")}</tbody></table></div>`:"<p>None answered yet.</p>"}`;
+}
+
+/* ---------- tabs ---------- */
+function route(){
+  clearInterval(tick);const h=location.hash.slice(1)||"learn",tab=h.split("-")[0];
+  document.querySelectorAll("nav a").forEach(a=>{if(a.hash==="#"+tab||(a.hash==="#learn"&&!["practise","repeat","exam","progress"].includes(tab)))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  if(h==="learn-8")topic8();else if(tab==="practise")practise();else if(tab==="repeat")repeat();else if(h.startsWith("exam-"))examQ(h.slice(5));else if(tab==="exam")exam();else if(tab==="progress")progress();else learn();
+  scrollTo(0,0);
+}
+document.querySelectorAll("nav a").forEach(a=>a.addEventListener("click",()=>{if(a.hash===location.hash)route()}));
+addEventListener("hashchange",route);badge();route();
+</script>
+</body></html>
