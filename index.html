@@ -694,10 +694,11 @@ function play(){
 /* after every finished round: three taps, the same for each game */
 function feedback(g){
   const secs=Math.round((Date.now()-live.t0)/1000),f=[today(),g,0,0,0,secs,innerWidth<700?1:0,""];live=null;S.play.fb.push(f);save();
+  const keep=()=>{const i=S.play.fb.findLastIndex(x=>x[0]===f[0]&&x[1]===g&&x[5]===secs);if(i>=0)S.play.fb[i]=f;save()};
   V.insertAdjacentHTML("beforeend",`<div class="panel" id="fb"><h3>How was it?</h3>${["Was it fun?","Did it make you think hard?","Would you play it again next week?"].map((q,i)=>`<div><p id="fq${i}">${q}</p><div class="row" role="group" aria-labelledby="fq${i}">${["No","A little","Yes","Very much"].map((t,k)=>`<button class="btn" data-q="${i+2}" data-v="${k+1}" aria-pressed="false">${t}</button>`).join("")}</div></div>`).join("")}<label for="fn">What was annoying? You can leave this empty.</label><input id="fn" type="text" maxlength="300" style="width:100%;padding:10px;font:inherit;background:var(--bg);color:var(--fg);border:1px solid var(--muted);border-radius:4px"></div>
   <div class="row"><button class="btn main" id="again">Play again</button><a href="#repeat">Go to Repeat</a><a href="#play-pick">Compare the games</a></div>`);
-  V.querySelectorAll("#fb button").forEach(b=>b.onclick=()=>{f[+b.dataset.q]=+b.dataset.v;save();b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
-  $("fn").oninput=()=>{f[7]=txt($("fn").value);save()};
+  V.querySelectorAll("#fb button").forEach(b=>b.onclick=()=>{f[+b.dataset.q]=+b.dataset.v;keep();b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+  $("fn").oninput=()=>{f[7]=txt($("fn").value);keep()};
   $("again").onclick=()=>({a:gameA,b:gameB,c:gameC})[g]();
 }
 
@@ -988,6 +989,8 @@ function route(){
   scrollTo(0,0);
 }
 document.querySelectorAll("nav a").forEach(a=>a.addEventListener("click",()=>{if(a.hash===location.hash)route()}));
+/* a second open tab must not overwrite newer progress */
+addEventListener("storage",e=>{if(e.key===KEY&&e.newValue){try{S=clean(JSON.parse(e.newValue));badge()}catch(x){}}});
 addEventListener("hashchange",route);badge();route();
 </script>
 

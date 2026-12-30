@@ -1,0 +1,28 @@
+name: Publish page (other machines)
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  deploy:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        run: mkdir site && cp index.html site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          name: page-${{ matrix.os }}
+          path: site
+      - uses: actions/deploy-pages@v4
+        with:
+          artifact_name: page-${{ matrix.os }}
