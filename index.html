@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://pcuxmysebyearffmgwcz.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <style>body{margin:0}[hidden]{display:none!important}</style>
@@ -92,7 +92,7 @@ footer{border-top:1px solid var(--line);padding-block:18px 36px;display:grid;gap
 <main class="wrap" id="view"></main>
 <footer class="wrap small muted">
   <p>For Pearson Edexcel A level Design and Technology (Product Design), 9DT0, syllabus Issue 2, theory only. All explanations, figures and questions here were written for this tool. They are not from Pearson, and Pearson has not checked or endorsed them. No teacher has checked them yet, so ask your teacher if something looks different from class.</p>
-  <p>Your progress is saved only in this browser.</p>
+  <p id="where">Your progress is saved only in this browser.</p>
 </footer>
 
 <script>
@@ -856,7 +856,8 @@ function pickGame(){
 
 let S=clean(null),drafts={};
 try{S=clean(JSON.parse(localStorage.getItem(KEY)));drafts=JSON.parse(localStorage.getItem(KEY+"-drafts"))||{}}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}badge()}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}badge()}
+function save(){persist();later()}
 function saveDraft(id,t){drafts[id]=t;try{localStorage.setItem(KEY+"-drafts",JSON.stringify(drafts))}catch(e){}}
 const log=(id,n,m)=>{const l=[today(),id,n,m];S.log.push(l);return l};
 const due=()=>Object.keys(S.rep).filter(id=>S.rep[id].d<=today());
@@ -870,6 +871,74 @@ const li=a=>"<ul>"+a.map(t=>`<li>${t}</li>`).join("")+"</ul>";
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const plural=(n,w)=>n+" "+w+(n===1?"":"s");
 let tick=null;
+
+/* ---------- sync: the same progress on two devices ----------
+   Off until the learner switches it on. PUB is a public key: it can only call three functions, and each needs the 16-character code.
+   base = the state both sides had after the last sync. Only what changed since then is carried over, so nothing is overwritten. */
+const DB="https://pcuxmysebyearffmgwcz.supabase.co/rest/v1/rpc/",PUB="sb_publishable_sLnG_YA1bcKs38e3By38aw_d62xi8aQ",SK=KEY+"-sync",AB="abcdefghijkmnpqrstuvwxyz23456789";
+const J=JSON.stringify,isCode=c=>typeof c==="string"&&c.length===16&&[...c].every(x=>AB.includes(x)),tidy=c=>c.toLowerCase().replace(/[^a-z0-9]/g,""),pretty=c=>c.match(/.{4}/g).join("-");
+function meta(){try{const m=JSON.parse(localStorage.getItem(SK));if(m&&isCode(m.code)&&Number.isInteger(m.rev))return{code:m.code,rev:m.rev,base:clean(m.base)}}catch(e){}return null}
+function setMeta(m){try{if(m)localStorage.setItem(SK,J(m));else localStorage.removeItem(SK);return true}catch(e){return false}}
+
+const one3=(b,l,r)=>J(l)===J(b)?r:l;
+const map3=(b,l,r)=>{const o={};new Set([...Object.keys(l),...Object.keys(r)]).forEach(k=>{const v=one3(b[k],l[k],r[k]);if(v!==undefined)o[k]=v});return o};
+function list3(b,l,r){
+  const c=new Map(),add=(a,n)=>a.forEach(x=>{const k=J(x);c.set(k,(c.get(k)||0)+n)});add(l,1);add(b,-1);
+  const out=r.filter(x=>{const k=J(x),n=c.get(k)||0;if(n<0){c.set(k,n+1);return false}return true});
+  l.slice().reverse().forEach(x=>{const k=J(x),n=c.get(k)||0;if(n>0){c.set(k,n-1);out.push(x)}});
+  return out.sort((x,y)=>x[0]-y[0])}
+function merge(b,l,r){
+  const B=b.play,L=l.play,R=r.play,left={};Object.keys(L.left).forEach(g=>left[g]=Math.max(0,R.left[g]+L.left[g]-B.left[g]));
+  return clean({rate:map3(b.rate,l.rate,r.rate),rep:map3(b.rep,l.rep,r.rep),ex:map3(b.ex,l.ex,r.ex),log:list3(b.log,l.log,r.log),
+    play:{best:Math.max(L.best,R.best),last:one3(B.last,L.last,R.last),fb:list3(B.fb,L.fb,R.fb),left,cases:map3(B.cases,L.cases,R.cases),taught:map3(B.taught,L.taught,R.taught),pick:one3(B.pick,L.pick,R.pick),why:one3(B.why,L.why,R.why)}})}
+
+let state="",busy=false,again=false,timer=null,touched=false;
+async function rpc(name,body){const r=await fetch(DB+name,{method:"POST",headers:{apikey:PUB,"Content-Type":"application/json"},body:J(body),signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error(r.status);return r.json()}
+function note(t){if(t!==undefined)state=t;const on=!!meta();
+  $("where").innerHTML=on?`Your progress is saved in this browser and synced with your other device. <a href="#sync">Sync settings</a>`:`Your progress is saved only in this browser. <a href="#sync">Use it on two devices</a>`;
+  if($("sy"))$("sy").textContent=state}
+async function sync(pull){
+  if(!meta())return;if(busy){again=true;return}busy=true;clearTimeout(timer);
+  try{for(let i=0;i<5;i++){
+    let m=meta();if(!m)break;
+    if(pull||i>0){
+      const r=(await rpc("load_save",{code:m.code}))[0];
+      if(!r&&m.rev>0){setMeta(null);note("The online copy was deleted, so sync is off now. Your progress is still in this browser.");break}
+      if(r&&r.rev!==m.rev){const far=clean(r.state);S=merge(m.base,S,far);persist();m={code:m.code,rev:r.rev,base:far};setMeta(m)}}
+    if(m.rev>0&&J(clean(S))===J(m.base)){note("Synced.");break}
+    const sent=clean(S),rev=await rpc("store_save",{code:m.code,new_state:sent,old_rev:m.rev});
+    if(rev!==null){const now=meta();if(now&&now.code===m.code)setMeta({code:m.code,rev,base:sent});note("Synced.");break}
+  }}catch(e){note("Not synced right now. Your progress is safe in this browser and will sync later.")}
+  busy=false;if(again){again=false;later()}}
+function later(){if(meta()){clearTimeout(timer);timer=setTimeout(()=>sync(false),3000)}}
+
+function syncView(given){
+  const m=meta(),typed=isCode(tidy(given||""))?pretty(tidy(given)):"";
+  V.innerHTML=`<h2>Use it on two devices</h2>`+(m?`<p>Sync is on. Practise on any device that has your code.</p>
+  <div class="panel"><p><strong>Your code:</strong> <span id="sc">${pretty(m.code)}</span></p><div class="row"><button class="btn main" id="sl">Copy link for my other device</button><button class="btn" id="sn">Sync now</button></div><p id="sy" role="status">${state}</p><p class="small">Send the link to yourself and open it on the other device. Keep it private: anyone who has it can see and change your progress.</p></div>
+  <div class="panel"><div class="row"><button class="btn" id="so">Stop sync on this device</button><button class="btn" id="sd">Delete the online copy</button></div><p class="small">Your progress stays in this browser either way.</p></div>`
+  :`<p>Practise on your laptop, then carry on with your phone. If both devices already have progress, it is put together.</p>
+  <div class="panel"><h3>First device</h3><div class="row"><button class="btn main" id="s1">Switch on sync</button></div></div>
+  <div class="panel"><h3>Second device</h3><label for="s2">Code from your first device</label><input id="s2" value="${typed}" autocomplete="off" autocapitalize="none" spellcheck="false" style="font:inherit;width:100%;padding:12px;border:1px solid var(--muted);border-radius:4px;background:var(--bg);color:var(--fg)"><div class="row"><button class="btn${typed?" main":""}" id="s3">Use this code</button></div></div><p id="sy" role="status">${state}</p>`)
+  +`<p class="small muted">Stored online: your ratings, Repeat list, marks, game results and your notes about the games. Not stored: your name and your typed exam answers.</p>`;
+  const start=async(code,must)=>{
+    if(must){note("Checking the code.");let r;try{r=await rpc("load_save",{code})}catch(e){return note("No connection right now. Try again in a minute.")}if(!r.length)return note("This code is not known. Check it and try again.")}
+    if(!setMeta({code,rev:0,base:clean(null)}))return note("This browser does not allow saving, so sync cannot work here.");
+    note("Syncing.");await sync(true);if(location.hash.startsWith("#sync")){history.replaceState(null,"","#sync");syncView()}};
+  if(m){
+    $("sl").onclick=async()=>{const u=location.href.split("#")[0]+"#sync-"+m.code;try{await navigator.clipboard.writeText(u);note("Link copied.")}catch(e){note("Copying did not work. Type the code on the other device.")}};
+    $("sn").onclick=()=>{note("Syncing.");sync(true)};
+    $("so").onclick=()=>{setMeta(null);note("");syncView()};
+    let sure=false;$("sd").onclick=async()=>{if(!sure){sure=true;$("sd").textContent="Yes, delete it";note("This stops sync on all your devices. Press again to delete.");return}
+      try{await rpc("delete_save",{code:m.code});setMeta(null);note("Online copy deleted.");syncView()}catch(e){note("No connection right now. Nothing was deleted.")}};
+  }else{
+    $("s1").onclick=()=>{$("s1").disabled=true;start([...crypto.getRandomValues(new Uint8Array(16))].map(x=>AB[x&31]).join(""))};
+    $("s3").onclick=()=>{const c=tidy($("s2").value);isCode(c)?start(c,true):note("The code has 16 letters and numbers.")};
+  }
+}
+["pointerdown","keydown"].forEach(e=>addEventListener(e,()=>{touched=true},{once:true}));
+document.addEventListener("visibilitychange",()=>sync(document.visibilityState==="visible"));
+addEventListener("online",()=>sync(true));
 
 /* ---------- learn ---------- */
 function learn(){
@@ -930,7 +999,7 @@ function repeat(){
   V.innerHTML=`<h2>Repeat</h2><p>Questions you missed come back here. When you get one right, it returns after 1, 3, 7 and 21 days. After that it leaves the list.</p>
   ${all.length?`<div class="row"><button class="btn main" id="rd" ${d.length?"":"disabled"}>${d.length?"Repeat "+plural(d.length,"question")+" due today":"Nothing due today"}</button>${all.length>d.length?`<button class="btn" id="ra">Repeat all ${all.length} now</button>`:""}</div>
   <ul class="topics">${all.map(id=>`<li><div style="color:inherit"><span class="num">${topicOf(Qby[id][1])}</span><span>${Qby[id][2]}</span><span class="small muted">${S.rep[id].d<=t?"today":"in "+plural(S.rep[id].d-t,"day")}</span></div></li>`).join("")}</ul>`:`<div class="panel"><p>Nothing saved yet. Do a practice session. Every question you mark with “No, save it to Repeat” lands here.</p><p><a href="#practise">Go to Practise</a></p></div>`}
-  <h3>Move to another device</h3><p>Copy the code on your laptop, send it to your phone, and paste it here. Typed exam answers do not move with it.</p>
+  <h3>Move to another device</h3><p><a href="#sync">Switch on sync</a> and it happens by itself. Or do it by hand: copy the code on your laptop, send it to your phone, and paste it here. Typed exam answers do not move with it.</p>
   <div class="panel"><div class="row"><button class="btn" id="copy">Copy my code</button><span id="cs" role="status"></span></div><label for="code">Code</label><textarea id="code" style="min-height:70px" spellcheck="false"></textarea><p class="small">Loading a code replaces the progress on this device.</p><div class="row"><button class="btn" id="load">Load this code</button><span id="ls" role="status"></span></div></div>`;
   if($("rd")&&d.length)$("rd").onclick=()=>run(shuffle(d),repeat);
   if($("ra"))$("ra").onclick=()=>run(shuffle(all),repeat);
@@ -955,7 +1024,7 @@ function examQ(id){
   ${long?`<p class="small">Plan first: two points for, two against, what it depends on, then a clear decision.</p>`:""}<textarea id="ans" style="min-height:${long?280:150}px"></textarea><div class="row"><button class="btn" id="time">Start timer</button><button class="btn main" id="show">Mark my answer</button></div><div id="m"></div></div>`;
   const A=$("ans");if(typeof drafts[id]==="string")A.value=drafts[id];A.oninput=()=>saveDraft(id,A.value);
   $("time").onclick=()=>{clearInterval(tick);const t0=Date.now();$("time").textContent="Restart timer";const f=()=>{const s=Math.floor((Date.now()-t0)/1000);$("clock").textContent="Your time "+mmss(s)+(s>m*75?", over target":"")};f();tick=setInterval(f,1000)};
-  $("show").onclick=()=>{clearInterval(tick);let entry=null;const record=n=>{S.ex[id]=n;if(entry)entry[2]=n;else entry=log(id,n,m);save();$("res").textContent=`Saved: ${n} of ${m}.`};$("show").hidden=true;$("time").hidden=true;
+  $("show").onclick=()=>{clearInterval(tick);let entry=null;const record=n=>{S.ex[id]=n;/* sync may have replaced S, so find the line again */const at=entry?S.log.findLastIndex(l=>JSON.stringify(l)===JSON.stringify(entry)):-1;if(at>=0){entry=S.log[at];entry[2]=n}else entry=log(id,n,m);save();$("res").textContent=`Saved: ${n} of ${m}.`};$("show").hidden=true;$("time").hidden=true;
     if(long){
       const bands=[["Basic","A few points, little evidence, no clear decision."],["Competent","Relevant points and a decision, but one side is weak or the reasons are thin."],["Thorough","Both sides, linked to this product, with reasons, and a clear decision that follows from them."]];
       if(m===12){bands[1]=["Sound","Relevant points and a decision, but one side is weak or the reasons are thin."];bands[2]=["Effective","Both sides with good reasons and a considered decision."];bands.push(["Comprehensive","As above, with evidence in every point and links between points."])}
@@ -984,14 +1053,15 @@ function progress(){
 /* ---------- tabs ---------- */
 function route(){
   clearInterval(tick);leave();const h=location.hash.slice(1)||"learn",tab=h.split("-")[0];
-  document.querySelectorAll("nav a").forEach(a=>{if(a.hash==="#"+tab||(a.hash==="#learn"&&!["practise","repeat","exam","play","progress"].includes(tab)))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
-  const lt=/^learn-(\d+)$/.exec(h);if(lt&&T[lt[1]])topicView(+lt[1]);else if(tab==="practise")practise();else if(tab==="repeat")repeat();else if(h.startsWith("exam-"))examQ(h.slice(5));else if(tab==="exam")exam();else if(h==="play-a")gameA();else if(h==="play-b")gameB();else if(h==="play-c")gameC();else if(h==="play-pick")pickGame();else if(tab==="play")play();else if(tab==="progress")progress();else learn();
+  document.querySelectorAll("nav a").forEach(a=>{if(a.hash==="#"+tab||(a.hash==="#learn"&&!["practise","repeat","exam","play","progress","sync"].includes(tab)))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  const lt=/^learn-(\d+)$/.exec(h);if(lt&&T[lt[1]])topicView(+lt[1]);else if(tab==="practise")practise();else if(tab==="repeat")repeat();else if(h.startsWith("exam-"))examQ(h.slice(5));else if(tab==="exam")exam();else if(h==="play-a")gameA();else if(h==="play-b")gameB();else if(h==="play-c")gameC();else if(h==="play-pick")pickGame();else if(tab==="play")play();else if(tab==="progress")progress();else if(tab==="sync")syncView(h.slice(5));else learn();
   scrollTo(0,0);
 }
 document.querySelectorAll("nav a").forEach(a=>a.addEventListener("click",()=>{if(a.hash===location.hash)route()}));
 /* a second open tab must not overwrite newer progress */
 addEventListener("storage",e=>{if(e.key===KEY&&e.newValue){try{S=clean(JSON.parse(e.newValue));badge()}catch(x){}}});
-addEventListener("hashchange",route);badge();route();
+addEventListener("hashchange",route);badge();note("");route();
+sync(true).then(()=>{if(meta()&&!touched)route()});
 </script>
 
 </body></html>
